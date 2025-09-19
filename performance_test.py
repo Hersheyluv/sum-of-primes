@@ -1,5 +1,7 @@
 import time
 import threading
+import multiprocessing
+import os
 
 def is_prime(n):
     if n <= 1:
@@ -44,8 +46,22 @@ def run_multithreaded(numbers_list):
     print(f"Multithreaded execution took: {end_time - start_time:0.4f} seconds")
     print(f"Results: {results}")
 
+
+def run_multiprocessed(numbers_list, workers=None):
+    if workers is None:
+        workers = os.cpu_count() or 1
+
+    print(f"\n--- Running Multiprocessed with {workers} workers ---")
+    start_time = time.perf_counter()
+    with multiprocessing.Pool(workers) as pool:
+        results = pool.map(sum_primes, numbers_list)
+    end_time = time.perf_counter()
+    
+    print(f"Multiprocessing execution took: {end_time - start_time:0.4f} seconds")
+    print(f"Results: {results}")
+
 if __name__ == "__main__":
     numbers = [200000, 300000, 400000, 500000]
-    run_multithreaded(numbers)
     run_single_thread(numbers)
-
+    run_multithreaded(numbers)
+    run_multiprocessed(numbers, workers=4)
